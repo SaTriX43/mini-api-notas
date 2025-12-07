@@ -1,8 +1,11 @@
-﻿namespace Mini_API_de_Notas.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Mini_API_de_Notas.Models
 {
     public class Nota
     {
         public int Id { get; set; }
+        [Required]
         public string Titulo { get; set; }
         public string Contenido { get; set; }
         public DateTime FechaCreacion { get; set; }

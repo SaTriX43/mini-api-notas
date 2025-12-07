@@ -1,15 +1,46 @@
+using Microsoft.EntityFrameworkCore;
+using Mini_API_de_Notas.DALs.CategoriaRepositoryCarpeta;
+using Mini_API_de_Notas.Models;
+using Mini_API_de_Notas.Services.CategoriaServiceCarpeta;
+using Mini_API_notas.Models;
+using Serilog;
+using Serilog.Events;
+using TuProyecto.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ==========================
+// 1. Configurar SERILOG desde appsettings.json
+// ==========================
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .CreateLogger();
 
+builder.Host.UseSerilog();
+
+// ==========================
+// 2. Configurar EF Core + SQL Server
+// ==========================
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ==========================
+// 3. Servicios base de la API
+// ==========================
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseMiddleware<ManejadorErroresMiddleware>();
+
+// ==========================
+// 4. PIPELINE
+// ==========================
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -22,4 +53,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// ==========================
+// 5. INICIAR APP
+// ==========================
 app.Run();
