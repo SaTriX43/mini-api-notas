@@ -1,0 +1,6 @@
+@Mini_API_de_Notas_HostAddress = http://localhost:5090
+
+GET {{Mini_API_de_Notas_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
