@@ -1,8 +1,7 @@
-﻿# 📝 Mini API de Notas (ASP.NET Core 8)
+﻿# 📝 Mini API de Notas — ASP.NET Core 8
 
-Esta es una API sencilla para gestionar **Categorías** y **Notas**, desarrollada con buenas prácticas de arquitectura, Entity Framework Core, logging profesional con Serilog y manejo global de errores mediante middleware personalizado.
-
-> Proyecto creado con propósito educativo para fortalecer bases de Backend .NET.
+API desarrollada con ASP.NET Core 8 para gestionar **Categorías** y **Notas**, implementando relaciones 1:N, DTOs, validaciones, arquitectura por capas, logging con Serilog y manejo global de errores.  
+Este proyecto forma parte de un plan de práctica profesional para fortalecer habilidades de Backend .NET Junior.
 
 ---
 
@@ -10,143 +9,192 @@ Esta es una API sencilla para gestionar **Categorías** y **Notas**, desarrollad
 
 - **ASP.NET Core 8 Web API**
 - **Entity Framework Core 8**
-- **SQL Server**
-- **Serilog** (Console + File Sinks)
+- **SQL Server / SQLite**
+- **Serilog (Console + File Sinks)**
 - **DTOs (Data Transfer Objects)**
 - **Result Pattern**
-- **Manejo global de errores**
-- **Inyección de dependencias**
 - **Swagger / OpenAPI**
+- **Middleware personalizado**
 
 ---
 
-## 📁 Estructura del proyecto
+## 📁 Estructura del Proyecto
 
-Mini API de Notas/
-│── Controllers/
-│ └── CategoriaController.cs
-│── DALs/
-│ └── CategoriaRepositoryCarpeta/
-│── Dtos/
-│ └── CategoriaDtosCarpeta/
-│── Middlewares/
-│ └── ManejadorErroresMiddleware.cs
-│── Models/
+📂 Mini API de Notas
+├── Controllers/
+│ ├── CategoriaController.cs
+│ └── NotaController.cs
+├── DALs/
+│ ├── CategoriaRepositoryCarpeta/
+│ └── NotaRepositoryCarpeta/
+├── Services/
+│ ├── CategoriaServiceCarpeta/
+│ └── NotaServiceCarpeta/
+├── Dtos/
+│ ├── CategoriaDtosCarpeta/
+│ └── NotaDtosCarpeta/
+├── Models/
 │ ├── Categoria.cs
 │ ├── Nota.cs
-│ └── ApplicationDbContext.cs
-│── Services/
-│ └── CategoriaServiceCarpeta/
-│── Migrations/
-│── logs/
-│── Program.cs
-│── appsettings.json
+│ ├── ApplicationDbContext.cs
+│ └── Result.cs
+├── Middlewares/
+│ └── ManejadorErroresMiddleware.cs
+├── Migrations/
+├── logs/
+├── Program.cs
+└── appsettings.json
+
+yaml
+Copiar código
 
 ---
 
 ## 🧱 Arquitectura
 
-La API sigue una arquitectura por capas:
+La API sigue una arquitectura por capas clara y mantenible:
 
 Controller → Service → Repository → DbContext → SQL Server
 
-csharp
+markdown
 Copiar código
 
-### ✔ Separación de responsabilidades
-- **Controller**: recibe requests, valida y devuelve respuestas.
-- **Service**: aplica lógica de negocio, normaliza datos, mapea a DTOs.
-- **Repository**: acceso a EF Core.
-- **DbContext**: mapea modelos a la base de datos.
-- **Middleware**: captura excepciones globales y las registra en Serilog.
+- **Controllers** → reciben requests y devuelven respuestas
+- **Services** → manejan lógica de negocio, validaciones y mapeos
+- **Repositories** → acceden a la base de datos usando EF Core
+- **Models** → entidades del dominio
+- **DTOs** → objetos de transferencia seguros
+- **Middleware** → captura errores globales
+- **Result Pattern** → respuestas consistentes
 
 ---
 
-## 🗂 Modelos principales
+## 🧩 Funcionalidades principales
 
-### 🟦 Categoría
+### ✔ Categorías
+- Crear categoría  
+- Obtener todas las categorías  
+- Obtener categoría por ID  
+- Actualizar categoría  
+- Eliminar categoría  
+- Obtener categoría con sus notas  
 
-public class Categoria {
-  public int Id { get; set; }
-  public string Nombre { get; set; }
-  public ICollection<Nota> Notas { get; set; }
-}
-🟩 Nota
-csharp
-Copiar código
-public class Nota {
-  public int Id { get; set; }
-  public string Titulo { get; set; }
-  public string Contenido { get; set; }
-  public DateTime FechaCreacion { get; set; }
-  public int CategoriaId { get; set; }
-}
-Relación: 1 Categoría → N Notas
+### ✔ Notas
+- Crear nota dentro de una categoría  
+- Listar todas las notas  
+- Obtener nota por ID  
+- Actualizar nota  
+- Eliminar nota  
 
-🛠 Configuración principal (Program.cs)
-Incluye:
+### ✔ Relación 1:N
+- Una **Categoría** → muchas **Notas**  
+- Configurada mediante EF Core con `OnModelCreating`  
+- `Cascade Delete` habilitado  
 
-Registro de Serilog
+---
 
-Configuración de EF Core + SQL Server
+## 🔗 Endpoints principales
 
-Inyección de dependencias para Servicios y Repositorios
+### 🟦 Categorías
 
-Middleware global de errores
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| GET | `/api/Categoria/obtener-categorias` | Listar todas las categorías |
+| GET | `/api/Categoria/obtener-categoria/{id}` | Obtener categoría por ID |
+| GET | `/api/Categoria/obtener-categoria-notas/{id}` | Categoría + notas |
+| POST | `/api/Categoria/crear-categoria` | Crear categoría |
+| PUT | `/api/Categoria/actualizar-categoria/{id}` | Actualizar categoría |
+| DELETE | `/api/Categoria/eliminar-categoria/{id}` | Eliminar categoría |
 
-Swagger
+### 🟩 Notas
 
-📊 Logging con Serilog
-El proyecto genera 3 tipos de logs:
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| GET | `/api/Nota/obtener-notas` | Listar notas |
+| GET | `/api/Nota/obtener-nota/{id}` | Obtener nota por ID |
+| POST | `/api/Nota/crear-nota/{categoriaId}` | Crear nota |
+| PUT | `/api/Nota/actualizar-nota/{id}` | Actualizar nota |
+| DELETE | `/api/Nota/eliminar-nota/{id}` | Eliminar nota |
 
-logs/info-.log
+---
 
-logs/warning-.log
+## 📘 Validaciones implementadas
 
-logs/error-.log
+### Categoría
+- `Nombre` requerido  
+- Máximo 100 caracteres  
+- Normalización (`Trim`, `ToLower`)  
+- Evitar duplicados  
+- Validación de existencia antes de actualizar o eliminar  
 
-Cada categoría tiene su propio archivo y rotación diaria.
+### Nota
+- `Titulo` requerido  
+- Máximo 100 caracteres  
+- Normalización  
+- Verificación de duplicados  
+- Control de contenido opcional (`string?`)  
+- Verificación de categoría existente  
 
-❗ Manejo global de errores
-Todas las excepciones no manejadas son capturadas por:
+---
 
-nginx
-Copiar código
-ManejadorErroresMiddleware
-Retornando:
+## 📊 Logging con Serilog
 
-json
-Copiar código
+Configurado con sinks:
+
+- Consola  
+- Archivos rotativos diarios:
+  - `info-.log`
+  - `warning-.log`
+  - `error-.log`
+
+Los errores no manejados se registran automáticamente.
+
+---
+
+## 🐞 Manejo Global de Errores
+
+Middleware personalizado:
+
+```json
 {
   "status": 500,
   "mensaje": "Ha ocurrido un error inesperado. Intente más tarde."
 }
-📌 Endpoints de Categorías
-Obtener todas las categorías
-GET api/Categoria/obtener-categorias
+✔ Captura excepciones
+✔ Devuelve JSON uniforme
+✔ Registra error mediante Serilog
 
-Obtener categoría por ID
-GET api/Categoria/obtener-categoria/{id}
-
-Crear categoría
-POST api/Categoria/crear-categoria
-Body:
+🛠 Base de Datos
+La API usa SQL Server por defecto:
 
 json
 Copiar código
-{
-  "nombre": "trabajo"
+"ConnectionStrings": {
+  "DefaultConnection": "Server=.;Database=NotasApp;Trusted_Connection=True;Encrypt=False"
 }
-Actualizar categoría
-PUT api/Categoria/actualizar-categoria/{id}
+Se puede cambiar fácilmente a SQLite para pruebas.
 
-Eliminar categoría
-DELETE api/Categoria/eliminar-categoria/{id}
+🎯 Objetivo del Proyecto
+Este proyecto es el Proyecto 1 del plan de 20 proyectos .NET orientado a construir un portafolio profesional.
 
-🧪 Pendiente por implementar
-CRUD completo de Notas
+Demuestra:
 
-Validaciones adicionales entre Categoría y Nota
+CRUD sólido
 
-Autenticación simple (JWT) — opcional en este proyecto
+Relaciones EF Core
 
+Validaciones reales
+
+Arquitectura modular
+
+Logging profesional
+
+DTOs + Result Pattern
+
+Buenas prácticas de desarrollo
+
+Perfecto para un puesto Trainee / Junior Backend .NET.
+
+👤 Autor
+Santiago Gonzáles
+Backend Developer (.NET) – Ecuador

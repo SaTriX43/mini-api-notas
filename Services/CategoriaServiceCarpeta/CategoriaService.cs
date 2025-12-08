@@ -140,7 +140,7 @@ namespace Mini_API_de_Notas.Services.CategoriaServiceCarpeta
                     Id = n.Id,
                     Contenido = n.Contenido,
                     FechaCreacion = n.FechaCreacion,
-                    CategoriaId = n.Id,
+                    CategoriaId = n.CategoriaId,
                     Titulo = n.Titulo,
                 }).ToList()
             };
