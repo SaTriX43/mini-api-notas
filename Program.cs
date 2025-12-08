@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Mini_API_de_Notas.DALs.CategoriaRepositoryCarpeta;
+using Mini_API_de_Notas.DALs.NotaRepositoryCarpeta;
 using Mini_API_de_Notas.Models;
 using Mini_API_de_Notas.Services.CategoriaServiceCarpeta;
+using Mini_API_de_Notas.Services.NotaServiceCarpeta;
 using Mini_API_notas.Models;
 using Serilog;
 using Serilog.Events;
@@ -33,6 +35,9 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+
+builder.Services.AddScoped<INotaService, NotaService>();
+builder.Services.AddScoped<INotaRepository, NotaRepository>();
 
 var app = builder.Build();
 

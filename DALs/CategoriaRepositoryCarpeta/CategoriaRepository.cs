@@ -21,20 +21,17 @@ namespace Mini_API_de_Notas.DALs.CategoriaRepositoryCarpeta
             var categoriaEncontrada = await _context.Categorias.FirstOrDefaultAsync(c => c.Nombre == nombre);
             return categoriaEncontrada;
         }
-
         public async Task<Categoria?> ObtenerCategoriaPorId(int id)
         {
             var categoriaEncontrada = await _context.Categorias.FirstOrDefaultAsync(c => c.Id == id);
             return categoriaEncontrada;
         }
-
         public async Task<Categoria> CrearCategoria(Categoria categoria)
         {
             _context.Categorias.Add(categoria);
             await _context.SaveChangesAsync();
             return categoria;
         }
-
         public async Task<Categoria> ActualizarCategoria(Categoria categoria, int id)
         {
             var categoriaEcontrada = await _context.Categorias.FirstOrDefaultAsync(c => c.Id == id);
@@ -44,12 +41,19 @@ namespace Mini_API_de_Notas.DALs.CategoriaRepositoryCarpeta
 
             return categoriaEcontrada;
         }
-
         public async Task EliminarCategoria(int id)
         {
             var categoriaEncontrada = await _context.Categorias.FirstOrDefaultAsync(c => c.Id == id);
             _context.Categorias.Remove(categoriaEncontrada);
             await _context.SaveChangesAsync();
+        }
+        public async Task<Categoria> ObtenerCategoriaNotasId(int id)
+        {
+            var categoriaNotas = await _context.Categorias
+                .Include(c => c.Notas)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            return categoriaNotas;
         }
     }
 }

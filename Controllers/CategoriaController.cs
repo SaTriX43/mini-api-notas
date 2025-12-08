@@ -56,6 +56,34 @@ namespace Mini_API_de_Notas.Controllers
                 valor = categoriaEncontrada.Value
             });
         }
+        [HttpGet("obtener-categoria-notas/{categoriaId}")]
+        public async Task<IActionResult> ObtenerCategoriaNotasId(int categoriaId)
+        {
+            if (categoriaId <= 0)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = $"Su id no puede ser menor o igual a 0"
+                });
+            }
+            var categoriaNotas = await _categoriaService.ObtenerCategoriaNotasId(categoriaId);
+
+            if (categoriaNotas.IsFailure)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = categoriaNotas.Error
+                });
+            }
+
+            return Ok(new
+            {
+                success = true,
+                valor = categoriaNotas.Value
+            });
+        }
 
         [HttpPost("crear-categoria")]
         public async Task<IActionResult> CrearCategoria([FromBody] CategoriaCrearDto categoriaCrear)
@@ -78,7 +106,7 @@ namespace Mini_API_de_Notas.Controllers
             return CreatedAtAction(
                 nameof(ObtenerCategoriaPorId),
                 new {id = categoriaCreada.Value.Id},
-                categoriaCreada
+                categoriaCreada.Value
             );
         }
 

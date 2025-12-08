@@ -1,5 +1,6 @@
 ﻿using Mini_API_de_Notas.DALs.CategoriaRepositoryCarpeta;
 using Mini_API_de_Notas.Dtos.CategoriaDtosCarpeta;
+using Mini_API_de_Notas.Dtos.NotaDtosCarpeta;
 using Mini_API_de_Notas.Models;
 
 namespace Mini_API_de_Notas.Services.CategoriaServiceCarpeta
@@ -84,6 +85,12 @@ namespace Mini_API_de_Notas.Services.CategoriaServiceCarpeta
             }
             
             var nombreNormalizado = categoriaActualizar.Nombre.Trim().ToLower();
+            var categoriaExistenteNombre = await _categoriaRepository.ObtenerCategoriaPorNombre(nombreNormalizado);
+
+            if(categoriaExistenteNombre != null)
+            {
+                return Result<CategoriaDto>.Failure($"Categoria con nombre = {nombreNormalizado} ya existe");
+            }
 
             var categoriaModel = new Categoria
             {
@@ -112,6 +119,33 @@ namespace Mini_API_de_Notas.Services.CategoriaServiceCarpeta
             await _categoriaRepository.EliminarCategoria(id);
 
             return Result.Success();
+        }
+        public async Task<Result<CategoriaNotasDto>> ObtenerCategoriaNotasId(int id)
+        {
+            var categoriaExistente = await _categoriaRepository.ObtenerCategoriaPorId(id);
+
+            if(categoriaExistente == null)
+            {
+                return Result<CategoriaNotasDto>.Failure($"Su categoria con id = {id} no existe");
+            }
+
+            var categoriaNotasModel = await _categoriaRepository.ObtenerCategoriaNotasId(id);
+
+            var categoriaNotasDto = new CategoriaNotasDto
+            {
+                Id = categoriaNotasModel.Id,
+                Nombre = categoriaNotasModel.Nombre,
+                Notas = categoriaNotasModel.Notas.Select(n => new NotaDto
+                {
+                    Id = n.Id,
+                    Contenido = n.Contenido,
+                    FechaCreacion = n.FechaCreacion,
+                    CategoriaId = n.Id,
+                    Titulo = n.Titulo,
+                }).ToList()
+            };
+
+            return Result<CategoriaNotasDto>.Success(categoriaNotasDto);
         }
     }
 }

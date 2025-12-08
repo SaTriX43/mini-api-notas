@@ -10,5 +10,6 @@ namespace Mini_API_de_Notas.Services.CategoriaServiceCarpeta
         public Task<Result<List<CategoriaDto>>> ObtenerCategorias();
         public Task<Result<CategoriaDto>> ActualizarCategoria(CategoriaCrearDto categoriaActualizar, int id);
         public Task<Result> EliminarCategoria(int id);
+        public Task<Result<CategoriaNotasDto>> ObtenerCategoriaNotasId(int id);
     }
 }

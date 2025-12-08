@@ -10,5 +10,6 @@ namespace Mini_API_de_Notas.DALs.CategoriaRepositoryCarpeta
         public Task<Categoria> CrearCategoria(Categoria categoria);
         public Task<Categoria> ActualizarCategoria(Categoria categoria, int id);
         public Task EliminarCategoria(int id);
+        public Task<Categoria> ObtenerCategoriaNotasId(int id);
     }
 }
